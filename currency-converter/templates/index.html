@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VioletFX — Currency Converter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <div>
+          <h1>VioletFX</h1>
+          <p class="subtitle">Multi-currency converter &amp; session tracker</p>
+        </div>
+      </div>
+
+      <span id="mode-badge" class="badge {{ 'badge-live' if is_live else 'badge-offline' }}">
+        <span class="dot"></span>
+        {{ 'LIVE API' if is_live else 'OFFLINE FALLBACK' }}
+      </span>
+    </header>
+
+    <section class="grid-main">
+      <div class="card converter-card">
+        <div class="card-head">
+          <h2>Convert</h2>
+          <span class="muted">Base: {{ base_currency }}</span>
+        </div>
+
+        <form id="convert-form" class="convert-form" novalidate>
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input
+              id="amount"
+              name="amount"
+              type="number"
+              step="any"
+              min="0.01"
+              value="100"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <div class="preset-row" aria-label="Quick amounts">
+            <button type="button" class="chip" data-amount="100">100</button>
+            <button type="button" class="chip" data-amount="500">500</button>
+            <button type="button" class="chip" data-amount="1000">1,000</button>
+            <button type="button" class="chip" data-amount="5000">5,000</button>
+          </div>
+
+          <div class="pair-grid">
+            <div class="field">
+              <label for="from-currency">From</label>
+              <select id="from-currency" name="from_currency">
+                {% for code in currencies %}
+                  <option value="{{ code }}" {{ 'selected' if code == 'USD' else '' }}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <button type="button" id="swap-btn" class="swap-btn" title="Swap currencies" aria-label="Swap currencies">
+              ⇄
+            </button>
+
+            <div class="field">
+              <label for="to-currency">To</label>
+              <select id="to-currency" name="to_currency">
+                {% for code in currencies %}
+                  <option value="{{ code }}" {{ 'selected' if code == 'PHP' else '' }}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div id="error-box" class="alert hidden" role="alert"></div>
+
+          <button type="submit" class="btn-primary">Convert Currency</button>
+        </form>
+
+        <div id="result-box" class="result-panel hidden">
+          <span class="result-label">Converted Amount</span>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-meta" class="result-meta">—</div>
+        </div>
+      </div>
+
+      <aside class="side-stack">
+        <div class="card">
+          <div class="card-head">
+            <h2>Summary</h2>
+            <span id="total-badge" class="pill-count">{{ summary.total_conversions }} total</span>
+          </div>
+          <div id="summary-body" class="summary-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Popular Rates ({{ base_currency }})</h2>
+          </div>
+          <div class="rates-list">
+            {% for code, rate in popular_rates.items() %}
+              <div class="rate-row">
+                <span>1 {{ base_currency }} → {{ code }}</span>
+                <strong>{{ rate }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card history-card">
+      <div class="card-head">
+        <h2>Conversion History</h2>
+        <button type="button" id="clear-history-btn" class="btn-ghost">Clear History</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <script id="initial-data" type="application/json">
+    {{ {"history": history, "summary": summary}|tojson }}
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
